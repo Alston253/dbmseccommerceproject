@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quickfix Shopping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo: #2B2A4C;
+    --coral: #FF6B5B;
+    --cream: #FBF8F3;
+    --sage: #7FA99B;
+    --charcoal: #262330;
+    --gold: #E8B84B;
+    --line: rgba(38,35,48,0.12);
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(43,42,76,0.10);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--cream);
+    color:var(--charcoal);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    letter-spacing:-0.01em;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; }
+  img{ display:block; max-width:100%; }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:var(--indigo);
+    color:#fff;
+    padding:14px 28px;
+    display:flex; align-items:center; gap:24px;
+    box-shadow:var(--shadow);
+  }
+  .brand{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:22px;
+    display:flex; align-items:center; gap:8px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .brand .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--coral);
+    display:inline-block;
+  }
+  .nav-search{
+    flex:1;
+    display:flex;
+    max-width:520px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .nav-search input{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:#fff;
+    padding:10px 16px;
+    font-size:14px;
+  }
+  .nav-search input::placeholder{ color:rgba(255,255,255,0.55); }
+  .nav-search button{
+    background:var(--coral);
+    color:#fff;
+    border:none;
+    padding:0 18px;
+    font-weight:600;
+    font-size:13px;
+  }
+  .nav-links{
+    display:flex; align-items:center; gap:18px;
+    margin-left:auto;
+    font-size:14px;
+    font-weight:500;
+  }
+  .nav-links button{
+    background:none; border:none; color:#fff;
+    font-size:14px; font-weight:500;
+    display:flex; align-items:center; gap:6px;
+    padding:8px 4px;
+  }
+  .cart-badge{
+    background:var(--coral);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    min-width:18px; height:18px;
+    border-radius:999px;
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:0 4px;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  main{ max-width:1180px; margin:0 auto; padding:32px 28px 80px; }
+  .hero{
+    background:linear-gradient(120deg, var(--indigo), #3d3a68);
+    color:#fff;
+    border-radius:20px;
+    padding:44px 40px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    margin-bottom:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    right:-60px; top:-60px;
+    width:220px; height:220px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(255,107,91,0.35), transparent 70%);
+  }
+  .hero h1{ font-size:34px; margin:0 0 10px; max-width:480px; }
+  .hero p{ margin:0; color:rgba(255,255,255,0.75); font-size:15px; max-width:420px; }
+  .hero .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:11px;
+    color:var(--gold);
+    font-weight:700;
+    margin-bottom:10px;
+    display:block;
+  }
+
+  .cat-row{
+    display:flex; gap:12px; flex-wrap:wrap;
+    margin-bottom:28px;
+  }
+  .cat-chip{
+    padding:8px 16px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-size:13px;
+    font-weight:600;
+    color:var(--charcoal);
+  }
+  .cat-chip.active{
+    background:var(--indigo);
+    color:#fff;
+    border-color:var(--indigo);
+  }
+
+  .section-title{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .section-title h2{ font-size:22px; margin:0; }
+  .section-title span{ font-size:13px; color:rgba(38,35,48,0.55); }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:20px;
+  }
+
+  .card{
+    background:#fff;
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+    cursor:pointer;
+  }
+  .card:hover{ transform:translateY(-4px); box-shadow:var(--shadow); }
+  .card .thumb{
+    width:100%; aspect-ratio:1/1; object-fit:cover;
+    background:#eee;
+  }
+  .card .body{ padding:14px 14px 16px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .card .cat{ font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--sage); font-weight:700; }
+  .card .name{ font-size:15px; font-weight:600; line-height:1.3; }
+  .card .rating{ font-size:12px; color:var(--gold); }
+  .price-row{ display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:6px; }
+
+  /* price tag signature element */
+  .price-tag{
+    position:relative;
+    background:var(--indigo);
+    color:#fff;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    padding:5px 12px 5px 16px;
+    border-radius:4px 12px 12px 4px;
+  }
+  .price-tag::before{
+    content:"";
+    position:absolute;
+    left:5px; top:50%;
+    transform:translateY(-50%);
+    width:5px; height:5px;
+    background:var(--cream);
+    border-radius:50%;
+  }
+  .price-old{
+    font-size:12px;
+    color:rgba(38,35,48,0.4);
+    text-decoration:line-through;
+  }
+
+  .add-btn{
+    margin-top:10px;
+    background:var(--coral);
+    color:#fff;
+    border:none;
+    padding:9px 0;
+    border-radius:8px;
+    font-weight:600;
+    font-size:13px;
+    width:100%;
+  }
+  .add-btn:hover{ filter:brightness(1.05); }
+
+  /* ---------- PRODUCT DETAIL ---------- */
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:13px; font-weight:600;
+    color:var(--indigo);
+    margin-bottom:20px;
+  }
+  .detail{
+    display:grid;
+    grid-template-columns:400px 1fr;
+    gap:36px;
+    background:#fff;
+    border-radius:20px;
+    padding:32px;
+    border:1px solid var(--line);
+  }
+  .detail img{ border-radius:14px; width:100%; aspect-ratio:1/1; object-fit:cover; background:#eee; }
+  .detail .cat{ font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--sage); font-weight:700; margin-bottom:8px;}
+  .detail h1{ font-size:30px; margin:0 0 10px; }
+  .detail .desc{ color:rgba(38,35,48,0.7); line-height:1.6; font-size:14.5px; margin-bottom:20px; }
+  .detail .price-tag{ font-size:20px; padding:8px 18px 8px 22px; }
+  .qty-row{ display:flex; align-items:center; gap:14px; margin:24px 0; }
+  .qty-box{ display:flex; align-items:center; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .qty-box button{ background:#f2efe9; border:none; width:34px; height:34px; font-size:16px; }
+  .qty-box span{ width:40px; text-align:center; font-weight:600; }
+  .cta-row{ display:flex; gap:12px; }
+  .btn-primary{ background:var(--coral); color:#fff; border:none; padding:13px 26px; border-radius:8px; font-weight:700; font-size:14px; }
+  .btn-secondary{ background:#fff; color:var(--indigo); border:1.5px solid var(--indigo); padding:13px 26px; border-radius:8px; font-weight:700; font-size:14px; }
+
+  /* ---------- CART ---------- */
+  .cart-layout{ display:grid; grid-template-columns:1fr 320px; gap:28px; align-items:start; }
+  .cart-item{
+    display:grid; grid-template-columns:72px 1fr auto auto;
+    align-items:center; gap:16px;
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:14px; margin-bottom:12px;
+  }
+  .cart-item img{ width:72px; height:72px; object-fit:cover; border-radius:8px; background:#eee; }
+  .cart-item .name{ font-weight:600; font-size:14.5px; margin-bottom:4px; }
+  .cart-item .unit{ font-size:12.5px; color:rgba(38,35,48,0.5); }
+  .remove-btn{ background:none; border:none; color:var(--coral); font-size:12.5px; font-weight:600; }
+  .summary{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px;
+    position:sticky; top:90px;
+  }
+  .summary h3{ margin:0 0 16px; font-size:17px; }
+  .summary-row{ display:flex; justify-content:space-between; font-size:14px; margin-bottom:10px; color:rgba(38,35,48,0.7); }
+  .summary-row.total{ font-weight:700; color:var(--charcoal); font-size:16px; border-top:1px dashed var(--line); padding-top:12px; margin-top:12px; }
+  .empty-state{ text-align:center; padding:70px 20px; color:rgba(38,35,48,0.55); }
+  .empty-state .em{ font-size:40px; margin-bottom:14px; }
+
+  /* ---------- CHECKOUT ---------- */
+  .checkout-layout{ display:grid; grid-template-columns:1fr 320px; gap:28px; align-items:start; }
+  .form-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:28px; }
+  .form-card h2{ margin-top:0; }
+  .field{ margin-bottom:18px; }
+  .field label{ display:block; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:rgba(38,35,48,0.55); margin-bottom:6px; }
+  .field input, .field select, .field textarea{
+    width:100%; padding:11px 14px; border-radius:8px; border:1px solid var(--line);
+    font-family:inherit; font-size:14px; background:#fcfbf8;
+  }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+  /* ---------- CONFIRMATION ---------- */
+  .confirm{
+    text-align:center; background:#fff; border:1px solid var(--line); border-radius:20px;
+    padding:60px 30px; max-width:560px; margin:20px auto;
+  }
+  .confirm .badge{
+    width:64px; height:64px; border-radius:50%;
+    background:var(--sage); color:#fff; font-size:30px;
+    display:flex; align-items:center; justify-content:center; margin:0 auto 20px;
+  }
+  .confirm .order-id{
+    display:inline-block; margin-top:10px; padding:8px 16px;
+    background:#f2efe9; border-radius:8px; font-size:14px;
+  }
+
+  footer{ text-align:center; padding:26px; font-size:12.5px; color:rgba(38,35,48,0.45); }
+
+  @media (max-width: 860px){
+    .detail{ grid-template-columns:1fr; }
+    .cart-layout, .checkout-layout{ grid-template-columns:1fr; }
+    .nav-search{ display:none; }
+    .hero{ flex-direction:column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="brand" onclick="goHome()"><span class="dot"></span>Quickfix Shopping</div>
+  <div class="nav-search">
+    <input id="searchInput" type="text" placeholder="Search for products, brands, categories..." />
+    <button onclick="runSearch()">Search</button>
+  </div>
+  <div class="nav-links">
+    <button onclick="goHome()">Home</button>
+    <button onclick="renderCart()">
+      Cart <span class="cart-badge mono" id="cartBadge">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer>Quickfix Shopping — a university demo project. Not a real store, no real payments are processed.</footer>
+
+<script>
+/* ---------------------------------------------------------
+   DATA
+--------------------------------------------------------- */
+const PRODUCTS = [
+  { id:1,  name:"Aro Wireless Headphones",       cat:"Electronics", price:2499, oldPrice:3199, rating:4.5, img:"https://loremflickr.com/500/500/headphones,wireless?lock=1",
+    desc:"Over-ear wireless headphones with active noise cancellation, 30-hour battery life, and a foldable design for travel." },
+  { id:2,  name:"Lumen Desk Lamp",                cat:"Home",        price:899,  oldPrice:1199, rating:4.2, img:"https://loremflickr.com/500/500/desklamp?lock=2",
+    desc:"Adjustable LED desk lamp with three brightness modes and a USB charging port built into the base." },
+  { id:3,  name:"Kesa Ceramic Mug Set (4pc)",      cat:"Home",        price:649,  oldPrice:null, rating:4.7, img:"https://loremflickr.com/500/500/ceramicmug?lock=3",
+    desc:"A set of four hand-glazed ceramic mugs, microwave and dishwasher safe, 300ml capacity each." },
+  { id:4,  name:"Verve Running Shoes",             cat:"Fashion",     price:2199, oldPrice:2799, rating:4.3, img:"https://loremflickr.com/500/500/runningshoes?lock=4",
+    desc:"Lightweight running shoes with breathable mesh upper and responsive cushioning for daily training." },
+  { id:5,  name:"Pico Bluetooth Speaker",          cat:"Electronics", price:1399, oldPrice:null, rating:4.1, img:"https://loremflickr.com/500/500/bluetoothspeaker?lock=5",
+    desc:"Compact waterproof speaker with 12-hour playback and punchy bass for outdoor use." },
+  { id:6,  name:"Fernweh Canvas Backpack",         cat:"Fashion",     price:1799, oldPrice:2299, rating:4.6, img:"https://loremflickr.com/500/500/canvasbackpack?lock=6",
+    desc:"Durable canvas backpack with padded laptop sleeve, water-resistant coating, and 22L capacity." },
+  { id:7,  name:"Solace Yoga Mat",                 cat:"Sports",      price:799,  oldPrice:999,  rating:4.4, img:"https://loremflickr.com/500/500/yogamat?lock=7",
+    desc:"Non-slip yoga mat with 6mm cushioning, made from eco-friendly TPE material." },
+  { id:8,  name:"Grove Indoor Plant Pot",          cat:"Home",        price:499,  oldPrice:null, rating:4.8, img:"https://loremflickr.com/500/500/plantpot?lock=8",
+    desc:"Minimalist ceramic plant pot with drainage hole and matching saucer, fits small to medium plants." },
+  { id:9,  name:"Circuit Mechanical Keyboard",     cat:"Electronics", price:3299, oldPrice:3999, rating:4.5, img:"https://loremflickr.com/500/500/mechanicalkeyboard?lock=9",
+    desc:"Compact 75% mechanical keyboard with hot-swappable switches and per-key RGB lighting." },
+  { id:10, name:"Drift Denim Jacket",              cat:"Fashion",     price:2599, oldPrice:null, rating:4.0, img:"https://loremflickr.com/500/500/denimjacket?lock=10",
+    desc:"Classic washed denim jacket with a relaxed fit, button front, and chest pockets." },
+  { id:11, name:"Basecamp Water Bottle",           cat:"Sports",      price:599,  oldPrice:799,  rating:4.6, img:"https://loremflickr.com/500/500/waterbottle?lock=11",
+    desc:"Insulated stainless steel bottle that keeps drinks cold for 24 hours or hot for 12." },
+  { id:12, name:"Nimbus Notebook (Set of 3)",      cat:"Stationery",  price:349,  oldPrice:null, rating:4.9, img:"https://loremflickr.com/500/500/notebook?lock=12",
+    desc:"Set of three dotted notebooks with 120gsm paper, perfect for journaling or sketching." },
+];
+
+const CATEGORIES = ["All", ...new Set(PRODUCTS.map(p => p.cat))];
+
+/* ---------------------------------------------------------
+   STATE
+--------------------------------------------------------- */
+let state = {
+  view: "home",
+  activeCategory: "All",
+  searchTerm: "",
+  productId: null,
+};
+
+function loadCart(){
+  try{ return JSON.parse(localStorage.getItem("nimbus_cart")) || {}; }
+  catch(e){ return {}; }
+}
+function saveCart(cart){
+  localStorage.setItem("nimbus_cart", JSON.stringify(cart));
+  updateCartBadge();
+}
+let cart = loadCart();
+
+function fmt(n){ return "₹" + n.toLocaleString("en-IN"); }
+
+/* ---------------------------------------------------------
+   NAVIGATION
+--------------------------------------------------------- */
+function goHome(){
+  state.view = "home";
+  state.activeCategory = "All";
+  state.searchTerm = "";
+  document.getElementById("searchInput").value = "";
+  render();
+}
+function runSearch(){
+  state.searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
+  state.view = "home";
+  render();
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("searchInput").addEventListener("keydown", e => {
+    if(e.key === "Enter") runSearch();
+  });
+  updateCartBadge();
+  render();
+});
+
+function updateCartBadge(){
+  const count = Object.values(cart).reduce((a,b) => a+b, 0);
+  document.getElementById("cartBadge").textContent = count;
+}
+
+/* ---------------------------------------------------------
+   RENDER: HOME
+--------------------------------------------------------- */
+function renderHome(){
+  let list = PRODUCTS;
+  if(state.activeCategory !== "All"){
+    list = list.filter(p => p.cat === state.activeCategory);
+  }
+  if(state.searchTerm){
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(state.searchTerm) ||
+      p.cat.toLowerCase().includes(state.searchTerm)
+    );
+  }
+
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="cat-row" id="catRow"></div>
+
+    <div class="section-title">
+      <h2>${state.searchTerm ? `Results for "${state.searchTerm}"` : (state.activeCategory === "All" ? "All Products" : state.activeCategory)}</h2>
+      <span>${list.length} item${list.length !== 1 ? "s" : ""}</span>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+  `;
+
+  const catRow = document.getElementById("catRow");
+  CATEGORIES.forEach(cat => {
+    const chip = document.createElement("button");
+    chip.className = "cat-chip" + (state.activeCategory === cat && !state.searchTerm ? " active" : "");
+    chip.textContent = cat;
+    chip.onclick = () => {
+      state.activeCategory = cat;
+      state.searchTerm = "";
+      document.getElementById("searchInput").value = "";
+      render();
+    };
+    catRow.appendChild(chip);
+  });
+
+  const grid = document.getElementById("productGrid");
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+      <div class="em">🔍</div>
+      <div>No products match your search. Try a different term or category.</div>
+    </div>`;
+    return;
+  }
+
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.onclick = () => openProduct(p.id);
+    card.innerHTML = `
+      <img class="thumb" src="${p.img}" alt="${p.name}" />
+      <div class="body">
+        <div class="cat">${p.cat}</div>
+        <div class="name">${p.name}</div>
+        <div class="rating">${"★".repeat(Math.round(p.rating))}${"☆".repeat(5-Math.round(p.rating))} <span style="color:rgba(38,35,48,0.5)">(${p.rating})</span></div>
+        <div class="price-row">
+          <div class="price-tag mono">${fmt(p.price)}</div>
+          ${p.oldPrice ? `<div class="price-old mono">${fmt(p.oldPrice)}</div>` : ""}
+        </div>
+        <button class="add-btn" onclick="event.stopPropagation(); addToCart(${p.id}, 1); flashAdded(this);">Add to Cart</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function flashAdded(btn){
+  const original = btn.textContent;
+  btn.textContent = "Added ✓";
+  setTimeout(() => { btn.textContent = original; }, 900);
+}
+
+/* ---------------------------------------------------------
+   RENDER: PRODUCT DETAIL
+--------------------------------------------------------- */
+function openProduct(id){
+  state.view = "product";
+  state.productId = id;
+  state.detailQty = 1;
+  render();
+}
+
+function renderProduct(){
+  const p = PRODUCTS.find(x => x.id === state.productId);
+  const app = document.getElementById("app");
+  if(!p){ goHome(); return; }
+  app.innerHTML = `
+    <div class="back-link" onclick="goHome()">&#8592; Back to products</div>
+    <div class="detail">
+      <img src="${p.img}" alt="${p.name}" />
+      <div>
+        <div class="cat">${p.cat}</div>
+        <h1>${p.name}</h1>
+        <div class="rating">${"★".repeat(Math.round(p.rating))}${"☆".repeat(5-Math.round(p.rating))} <span style="color:rgba(38,35,48,0.5)">(${p.rating} rating)</span></div>
+        <p class="desc">${p.desc}</p>
+        <div class="price-row">
+          <div class="price-tag mono">${fmt(p.price)}</div>
+          ${p.oldPrice ? `<div class="price-old mono">${fmt(p.oldPrice)}</div>` : ""}
+        </div>
+        <div class="qty-row">
+          <div class="qty-box">
+            <button onclick="changeDetailQty(-1)">−</button>
+            <span id="detailQty">${state.detailQty}</span>
+            <button onclick="changeDetailQty(1)">+</button>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button class="btn-primary" onclick="addToCart(${p.id}, state.detailQty); renderCart();">Order Now</button>
+          <button class="btn-secondary" onclick="addToCart(${p.id}, state.detailQty); goHome();">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function changeDetailQty(delta){
+  state.detailQty = Math.max(1, (state.detailQty || 1) + delta);
+  document.getElementById("detailQty").textContent = state.detailQty;
+}
+
+/* ---------------------------------------------------------
+   CART LOGIC
+--------------------------------------------------------- */
+function addToCart(id, qty){
+  cart[id] = (cart[id] || 0) + qty;
+  saveCart(cart);
+}
+function setQty(id, qty){
+  if(qty <= 0){ delete cart[id]; }
+  else { cart[id] = qty; }
+  saveCart(cart);
+  renderCart();
+}
+function removeFromCart(id){
+  delete cart[id];
+  saveCart(cart);
+  renderCart();
+}
+function cartItems(){
+  return Object.entries(cart).map(([id, qty]) => {
+    const p = PRODUCTS.find(x => x.id === Number(id));
+    return p ? { ...p, qty } : null;
+  }).filter(Boolean);
+}
+function cartTotal(){
+  return cartItems().reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+/* ---------------------------------------------------------
+   RENDER: CART
+--------------------------------------------------------- */
+function renderCart(){
+  state.view = "cart";
+  render();
+}
+
+function renderCartView(){
+  const items = cartItems();
+  const app = document.getElementById("app");
+  const subtotal = cartTotal();
+  const shipping = subtotal > 0 ? (subtotal >= 999 ? 0 : 79) : 0;
+  const total = subtotal + shipping;
+
+  if(items.length === 0){
+    app.innerHTML = `
+      <div class="section-title"><h2>Your Cart</h2></div>
+      <div class="empty-state">
+        <div class="em">🛒</div>
+        <div>Your cart is empty. Time to go find something nice.</div>
+        <br/>
+        <button class="btn-primary" onclick="goHome()">Browse Products</button>
+      </div>
+    `;
+    return;
+  }
+
+  app.innerHTML = `
+    <div class="section-title"><h2>Your Cart</h2><span>${items.length} item${items.length !== 1 ? "s" : ""}</span></div>
+    <div class="cart-layout">
+      <div id="cartList"></div>
+      <div class="summary">
+        <h3>Order Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span class="mono">${fmt(subtotal)}</span></div>
+        <div class="summary-row"><span>Shipping</span><span class="mono">${shipping === 0 ? "Free" : fmt(shipping)}</span></div>
+        <div class="summary-row total"><span>Total</span><span class="mono">${fmt(total)}</span></div>
+        <button class="btn-primary" style="width:100%; margin-top:14px;" onclick="goCheckout()">Proceed to Checkout</button>
+        <button class="btn-secondary" style="width:100%; margin-top:10px;" onclick="goHome()">Continue Shopping</button>
+      </div>
+    </div>
+  `;
+
+  const cartList = document.getElementById("cartList");
+  items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "cart-item";
+    row.innerHTML = `
+      <img src="${item.img}" alt="${item.name}" />
+      <div>
+        <div class="name">${item.name}</div>
+        <div class="unit mono">${fmt(item.price)} each</div>
+      </div>
+      <div class="qty-box">
+        <button onclick="setQty(${item.id}, ${item.qty - 1})">−</button>
+        <span>${item.qty}</span>
+        <button onclick="setQty(${item.id}, ${item.qty + 1})">+</button>
+      </div>
+      <div style="text-align:right;">
+        <div class="price-tag mono">${fmt(item.price * item.qty)}</div>
+        <button class="remove-btn" onclick="removeFromCart(${item.id})">Remove</button>
+      </div>
+    `;
+    cartList.appendChild(row);
+  });
+}
+
+/* ---------------------------------------------------------
+   RENDER: CHECKOUT
+--------------------------------------------------------- */
+function goCheckout(){
+  if(Object.keys(cart).length === 0){ renderCart(); return; }
+  state.view = "checkout";
+  render();
+}
+
+function renderCheckout(){
+  const items = cartItems();
+  const subtotal = cartTotal();
+  const shipping = subtotal >= 999 ? 0 : 79;
+  const total = subtotal + shipping;
+  const app = document.getElementById("app");
+
+  app.innerHTML = `
+    <div class="back-link" onclick="renderCart()">&#8592; Back to cart</div>
+    <div class="section-title"><h2>Checkout</h2></div>
+    <div class="checkout-layout">
+      <div class="form-card">
+        <h2 style="font-size:19px;">Shipping Details</h2>
+        <form id="checkoutForm" onsubmit="placeOrder(event)">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" required placeholder="e.g. Priya Sharma" />
+          </div>
+          <div class="field">
+            <label>Address</label>
+            <textarea required rows="2" placeholder="House no., street, area"></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>City</label>
+              <input type="text" required placeholder="e.g. Rajkot" />
+            </div>
+            <div class="field">
+              <label>Pincode</label>
+              <input type="text" required pattern="[0-9]{6}" placeholder="e.g. 360001" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" required pattern="[0-9]{10}" placeholder="10-digit mobile number" />
+          </div>
+          <div class="field">
+            <label>Payment Method</label>
+            <select required>
+              <option value="">Select a payment method</option>
+              <option>Cash on Delivery</option>
+              <option>UPI</option>
+              <option>Credit / Debit Card</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width:100%;" type="submit">Place Order</button>
+        </form>
+      </div>
+      <div class="summary">
+        <h3>Order Summary</h3>
+        ${items.map(item => `
+          <div class="summary-row"><span>${item.name} × ${item.qty}</span><span class="mono">${fmt(item.price * item.qty)}</span></div>
+        `).join("")}
+        <div class="summary-row"><span>Shipping</span><span class="mono">${shipping === 0 ? "Free" : fmt(shipping)}</span></div>
+        <div class="summary-row total"><span>Total</span><span class="mono">${fmt(total)}</span></div>
+      </div>
+    </div>
+  `;
+}
+
+function placeOrder(e){
+  e.preventDefault();
+  const orderId = "QF" + Date.now().toString().slice(-8);
+  state.lastOrderId = orderId;
+  state.lastOrderTotal = cartTotal() + (cartTotal() >= 999 ? 0 : 79);
+  cart = {};
+  saveCart(cart);
+  state.view = "confirmation";
+  render();
+}
+
+/* ---------------------------------------------------------
+   RENDER: CONFIRMATION
+--------------------------------------------------------- */
+function renderConfirmation(){
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="confirm">
+      <div class="badge">✓</div>
+      <h2 style="margin-bottom:8px;">Order placed successfully!</h2>
+      <p style="color:rgba(38,35,48,0.6); font-size:14.5px;">
+        Thank you for shopping with Quickfix Shopping. A confirmation would normally be sent to your email in a live system.
+      </p>
+      <div class="order-id mono">Order ID: ${state.lastOrderId}</div>
+      <div class="order-id mono">Amount Paid: ${fmt(state.lastOrderTotal)}</div>
+      <br/><br/>
+      <button class="btn-primary" onclick="goHome()">Continue Shopping</button>
+    </div>
+  `;
+}
+
+/* ---------------------------------------------------------
+   MASTER RENDER
+--------------------------------------------------------- */
+function render(){
+  updateCartBadge();
+  if(state.view === "home") renderHome();
+  else if(state.view === "product") renderProduct();
+  else if(state.view === "cart") renderCartView();
+  else if(state.view === "checkout") renderCheckout();
+  else if(state.view === "confirmation") renderConfirmation();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+</script>
+</body>
+</html>
